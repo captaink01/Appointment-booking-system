@@ -1,15 +1,5 @@
+// use prisma-8
 
-
-generator client {
-  provider = "prisma-client-js"
-}
-
-datasource db {
-  provider = "postgresql"
-  url      = env("DATABASE_URL")
-}
-
-// ENUMS: Enforce only specific string values in the database
 enum Role {
   CLIENT
   OWNER
@@ -22,41 +12,44 @@ enum AppointmentStatus {
   COMPLETED
 }
 
-// MODELS (Tables)
-
 model User {
-  id        Int      @id @default(autoincrement())
-  email     String   @unique // @unique creates a unique index (no duplicate emails)
-  password  String   // We will hash this before saving
-  name      String
-  role      Role     @default(CLIENT)
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
-
-  // RELATION: One user can have many appointments
+  id           Int           @id @default(autoincrement())
+  email        String        @unique
+  password     String
+  name         String
+  role         Role          @default(CLIENT)
+  createdAt    DateTime      @default(now())
+  updatedAt    DateTime      @onCreate(now()) @onUpdate(now())
   appointments Appointment[]
 }
 
 model Service {
-  id          Int     @id @default(autoincrement())
-  name        String
-  description String?
-  duration    Int     // Duration in minutes
-  price       Float
-  createdAt   DateTime @default(now())
-
-  // RELATION: One service can be part of many appointments
+  id           Int           @id @default(autoincrement())
+  name         String
+  description  String?
+  duration     Int
+  price        Float
+  createdAt    DateTime      @default(now())
   appointments Appointment[]
 }
 
 model Availability {
   id        Int    @id @default(autoincrement())
-  dayOfWeek Int    // 0 = Sunday, 1 = Monday, etc.
-  startTime String // e.g., "09:00"
-  endTime   String // e.g., "17:00"
-  
-  // The owner's availability is what we are defining here.
-  // For simplicity, we tie it to the OWNER user.
+  dayOfWeek Int
+  startTime String
+  endTime   String
   ownerId   Int
   owner     User   @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+}
+
+model Appointment {
+  id         Int               @id @default(autoincrement())
+  startTime  DateTime
+  endTime    DateTime
+  status     AppointmentStatus @default(PENDING)
+  userId     Int
+  serviceId  Int
+  user       User              @relation(fields: [userId], references: [id])
+  service    Service           @relation(fields: [serviceId], references: [id])
+  createdAt  DateTime          @default(now())
 }
