@@ -6,6 +6,7 @@ import { asyncWrapper } from './utils/asyncWrapper';
 import { errorHandler } from './middleware/errorHandler';
 import { requireAuth } from './middleware/authMiddleware';
 import authRoutes from './routes/authRoutes';
+import ownerRoutes from './routes/ownerRoutes';
 
 dotenv.config();
 
@@ -20,7 +21,7 @@ app.get('/health', (_req: Request, res: Response) => {
 });
 
 app.use('/api/auth', authRoutes);
-
+app.use('/api/owner', ownerRoutes);
 app.get('/api/services', asyncWrapper(async (_req: Request, res: Response) => {
   const services = await prisma.service.findMany();
   res.json(services);
